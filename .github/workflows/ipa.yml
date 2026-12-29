@@ -4,7 +4,6 @@ on:
   push:
     paths:
       - "FotoTemizle.zip"
-      - ".github/workflows/ipa.yml"
 
 permissions:
   contents: read
