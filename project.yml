@@ -1,0 +1,21 @@
+name: FotoTemizle
+options:
+  bundleIdPrefix: com.kisisel
+targets:
+  FotoTemizle:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Sources]
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Foto Temizle
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSPhotoLibraryUsageDescription: Fotoğraflarını kategorilere ayırmak ve seçtiklerini silmek için erişim gerekiyor.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kisisel.fototemizle
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
