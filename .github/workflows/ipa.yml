@@ -2,8 +2,6 @@ name: Foto Temizle IPA
 on:
   workflow_dispatch:
   push:
-    paths:
-      - "FotoTemizle.zip"
 
 permissions:
   contents: read
@@ -21,8 +19,6 @@ jobs:
       - name: Projeyi hazırla
         run: |
           set -euo pipefail
-          test -f FotoTemizle.zip
-          unzip -o FotoTemizle.zip -d .
           test -f project.yml
           xcodegen generate
 
