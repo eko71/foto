@@ -9,7 +9,8 @@ let builtIn = ["İnsanlar", "Manzara", "Binalar", "Borular / Tesisat", "İş Yer
 enum Sound {
     static var players: [String: AVAudioPlayer] = [:]
     static func play(_ name: String) {
-        try? AVAudioSession.sharedInstance().setCategory(.ambient)
+        // Tarama sürerken ses oturumu arka plan modunda kalmalı
+        if !KeepAlive.active { try? AVAudioSession.sharedInstance().setCategory(.ambient) }
         if players[name] == nil, let url = Bundle.main.url(forResource: name, withExtension: "wav") {
             players[name] = try? AVAudioPlayer(contentsOf: url)
         }
@@ -63,6 +64,7 @@ final class Store: ObservableObject {
     func scan() async {
         if scanning { return }
         scanning = true
+        KeepAlive.start()
         scanned = 0
         var batch: [String: [String]] = [:]
         for a in assets {
@@ -76,6 +78,7 @@ final class Store: ObservableObject {
         saved.auto.merge(batch) { _, n in n }
         persist()
         scanning = false
+        KeepAlive.stop()
     }
     func cats(_ a: PHAsset) -> [String] {
         if let m = saved.manual[a.localIdentifier] { return [m] }
@@ -118,7 +121,12 @@ func classify(_ a: PHAsset) -> [String]? {
     let face = VNDetectFaceRectanglesRequest()
     let human = VNDetectHumanRectanglesRequest()
     let label = VNClassifyImageRequest()
-    do { try VNImageRequestHandler(cgImage: img).perform([face, human, label]) } catch { return nil }
+    let requests: [VNRequest] = [face, human, label]
+    do { try VNImageRequestHandler(cgImage: img).perform(requests) } catch {
+        // Ekran kilitliyken grafik işlemci kullanılamayabilir: yalnızca işlemciyle tekrar dene
+        requests.forEach { $0.usesCPUOnly = true }
+        do { try VNImageRequestHandler(cgImage: img).perform(requests) } catch { return nil }
+    }
     let words = Set((label.results ?? []).filter { $0.confidence > 0.3 }.map { $0.identifier })
     func has(_ k: [String]) -> Bool { words.contains { w in k.contains { w.contains($0) } } }
     var c: [String] = []
