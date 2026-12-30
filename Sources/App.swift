@@ -47,6 +47,9 @@ struct Home: View {
                 }
             }
             .navigationTitle("Foto Temizle")
+            // Ana menüde ekran kararmasın ve otomatik kilitlenmesin
+            .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+            .onChange(of: pick?.id) { _, id in UIApplication.shared.isIdleTimerDisabled = id == nil }
             .alert("Yeni klasör", isPresented: $adding) {
                 TextField("Ad", text: $newName)
                 Button("Ekle") {
